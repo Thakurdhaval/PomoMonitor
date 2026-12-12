@@ -1,163 +1,370 @@
-# PomoMonitor by Pomegranate Technology
-> **Smart Laptop Health & Enterprise SOC Security Center for Windows 11**
+# 🛡️ PomoMonitor
+### By Pomegranate Technology
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Platform Windows 11](https://img.shields.io/badge/platform-Windows%2011-0078D6.svg)](https://microsoft.com/windows)
-[![License MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+**Smart Laptop Health Monitoring & Enterprise SOC Security Center for Windows**
 
----
-
-## 1. Overview & Objective
-**PomoMonitor** is a professional, local-first Windows 11 desktop application developed by **Pomegranate Technology**. It combines comprehensive laptop hardware health diagnostics with an enterprise-grade **SOC Security Center** inspired by modern SIEM, EDR, and threat intelligence platforms.
-
-It operates seamlessly in two user-controlled modes:
-1. **Interactive SOC & Dashboard Mode:** High-fidelity enterprise cybersecurity dark theme with collapsible sidebar, top navigation bar, live telemetry status pill, PyQtGraph charts, sortable data tables, and 24 functional diagnostic modules.
-2. **Background Tray Mode:** Low-overhead worker thread logging metrics to SQLite in WAL mode, evaluating threshold anomalies, and triggering Windows notifications.
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52?style=for-the-badge&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/)
+[![Database](https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 ---
 
-## 2. Architecture & Modules
+## 📌 Overview
+
+**PomoMonitor** is a Windows desktop application developed by **Pomegranate Technology** to combine system health monitoring and defensive cybersecurity analysis in one unified platform.
+
+It is designed for users, IT professionals, system administrators, cybersecurity learners, and Security Operations Center (SOC) analysts who need visibility into their system's performance and security posture.
+
+PomoMonitor brings together two major capabilities:
+
+- **Laptop Health Monitoring:** Monitor CPU, memory, storage, battery, network, processes, startup applications, and Windows security configuration.
+- **SOC Security Center:** Explore security events, audit network connections, investigate processes, manage indicators of compromise, and organize security incidents.
+
+The application follows a local-first approach, with transparent monitoring and defensive security workflows.
+
+## 🎯 Project Objectives
+
+- Provide real-time system health visibility.
+- Identify unusual system resource usage.
+- Help users review Windows security configurations.
+- Provide a centralized interface for defensive SOC activities.
+- Support security event investigation and incident documentation.
+- Generate useful system health and security reports.
+- Make technical system and security information easier to understand.
+
+---
+
+## 🚀 Key Features
+
+### 1. Laptop Health Monitoring
+
+| Module | Capabilities |
+|---|---|
+| Overview Dashboard | System summary, CPU/RAM status, live charts |
+| CPU Monitoring | Usage, frequency, core information |
+| Memory Monitoring | RAM usage, available memory, swap information |
+| Storage Monitoring | Disk capacity, used space, free space |
+| Battery Monitoring | Battery percentage, power status, estimated runtime |
+| Network Monitoring | Network adapters, IP addresses, throughput |
+| Process Manager | Running processes, CPU/RAM consumption, executable paths |
+| Startup Applications | Review startup entries |
+| Windows Security | Defender, Firewall, UAC and security status |
+| System Alerts | Historical alerts and acknowledgement |
+| Health Reports | PDF reports and CSV exports |
+| Settings | Monitoring interval, retention, theme and startup options |
+
+### 2. SOC Security Center
+
+| Module | Capabilities |
+|---|---|
+| SOC Dashboard | Security posture, event trends and alert summaries |
+| SIEM Event Logs | Windows Security, System and Application logs |
+| Network Security | Active TCP/UDP connections and listening ports |
+| EDR & Process Analysis | Process hierarchy and executable inspection |
+| Threat Intelligence / IOC | File hashing and local IOC matching |
+| Incident Response | Incident cases, evidence and investigation notes |
+| Threat Hunting | MITRE ATT&CK tactic navigation and telemetry queries |
+| Vulnerability & Configuration | Installed software and configuration review |
+| Phishing Analyzer | Email headers, SPF, DKIM, DMARC and URL inspection |
+| Forensics Toolkit | File hashing and folder integrity checks |
+| Alert Inbox | Alert triage and lifecycle management |
+| AI SOC Assistant | Defensive event explanations and investigation assistance |
+
+*Feature availability and functionality depend on the implemented application version and the permissions and data available on the Windows system.*
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                    PomoMonitor
+                         |
+             +-----------+-----------+
+             |                       |
+       Laptop Health            SOC Security
+        Monitoring                Center
+             |                       |
+      +------+------+        +-------+-------+
+      |      |      |        |       |       |
+     CPU    RAM  Storage    SIEM    EDR     IOC
+      |      |      |        |       |       |
+   Battery Network Processes  Network Incident
+      |      |      |        |       |       |
+      +------+------+        +-------+-------+
+             |                       |
+             +-----------+-----------+
+                         |
+                  Core Services
+                         |
+             +-----------+-----------+
+             |           |           |
+          Database   Rules Engine   AI Advisor
+             |           |           |
+             +-----------+-----------+
+                         |
+                    Desktop UI
+                         |
+                 Reports & Alerts
 ```
+
+### Project Directory Structure
+
+```text
 PomoMonitor/
+│
 ├── app/
-│   ├── config.py              # Configuration manager & persistence (%LOCALAPPDATA%/PomoMonitor)
-│   ├── constants.py           # Design tokens, theme palettes, and default alert thresholds
+│   ├── config.py
+│   ├── constants.py
+│   │
 │   ├── core/
-│   │   ├── collector.py       # Metrics collector thread (QThread, psutil, WMI CIM, power)
-│   │   ├── database.py        # SQLite storage (WAL mode, batched writes, retention pruning)
-│   │   ├── rules_engine.py    # Local deterministic rule-based anomaly detection
-│   │   ├── ai_advisor.py      # Explainable AI recommendations (confidence, evidence, limitations)
-│   │   └── security_audit.py  # Read-only Defender, Firewall, UAC & Event Viewer queries
-│   ├── soc/                   # SOC Security Center Subsystem
-│   │   ├── constants.py       # Module definitions, MITRE tactics, severities, posture weights
-│   │   ├── models.py          # Typed dataclasses (events, alerts, incidents, evidence, IOCs)
-│   │   ├── database.py        # SocDatabaseManager (9 normalized SOC tables & indices)
-│   │   ├── posture.py         # PostureScoringEngine (transparent mathematical scoring)
-│   │   ├── i18n.py            # Localization engine (English & Gujarati ready)
-│   │   ├── logs/              # SIEM Windows Event Log ingestion service
-│   │   ├── network/           # Socket & network connection security analyzer
-│   │   ├── edr/               # Process hierarchy, LOLBin & persistence analyzer
-│   │   ├── ioc/               # Cryptographic file hashing & threat intel matcher
-│   │   ├── incidents/         # Case management & chain-of-custody service
-│   │   ├── hunting/           # Proactive telemetry hunting & MITRE matrix service
-│   │   ├── vulnerabilities/   # Registry installed software & configuration hardening
-│   │   ├── phishing/          # Email header, SPF/DKIM/DMARC & safe URL analyzer
-│   │   ├── forensics/         # Multi-hash acquisition & folder integrity toolkit
-│   │   ├── alerts/            # Central alert triage & lifecycle service
-│   │   ├── ai/                # Local offline AI SOC Assistant & Event ID explainer
-│   │   └── ui/                # Dedicated enterprise PySide6 views for all 12 SOC modules
+│   │   ├── collector.py
+│   │   ├── database.py
+│   │   ├── rules_engine.py
+│   │   ├── ai_advisor.py
+│   │   └── security_audit.py
+│   │
+│   ├── soc/
+│   │   ├── constants.py
+│   │   ├── models.py
+│   │   ├── database.py
+│   │   ├── posture.py
+│   │   ├── i18n.py
+│   │   ├── logs/
+│   │   ├── network/
+│   │   ├── edr/
+│   │   ├── ioc/
+│   │   ├── incidents/
+│   │   ├── hunting/
+│   │   ├── vulnerabilities/
+│   │   ├── phishing/
+│   │   ├── forensics/
+│   │   ├── alerts/
+│   │   ├── ai/
+│   │   └── ui/
+│   │
 │   ├── ui/
-│   │   ├── main_window.py     # Application shell with collapsible sidebar & top navigation bar
-│   │   ├── theme.py           # Enterprise cybersecurity deep navy/charcoal styling system
-│   │   ├── components/        # CyberCard, CyberTableWidget, TopBar, Sidebar, RealtimePlot, Toast
-│   │   └── views/             # 12 Laptop Health views
+│   │   ├── main_window.py
+│   │   ├── theme.py
+│   │   ├── components/
+│   │   └── views/
+│   │
 │   ├── reports/
-│   │   ├── pdf_generator.py   # ReportLab branded PDF generator with health score & charts
-│   │   └── csv_exporter.py    # CSV export for raw time-series metrics & alerts
+│   │   ├── pdf_generator.py
+│   │   └── csv_exporter.py
+│   │
 │   └── utils/
-│       ├── logger.py          # Rotating file & console logging
-│       └── win_startup.py     # Registry-based Windows startup integration (user-confirmed)
+│       ├── logger.py
+│       └── win_startup.py
+│
 ├── build/
-│   └── build_exe.py           # Reproducible PyInstaller build script
-├── tests/                     # Comprehensive pytest test suite (21 test cases)
-├── run.py                     # Main application entry point
-├── requirements.txt           # Pinned production dependencies
+│   └── build_exe.py
+│
+├── tests/
+│
+├── run.py
+├── requirements.txt
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
-### Complete 24 Functional Modules (12 Laptop Health + 12 SOC Security Center)
-#### Laptop Health Monitoring:
-1. **Overview:** Balanced 6-card vitals grid, live CPU/RAM PyQtGraph charts, and system specs strip.
-2. **CPU:** Frequency, logical & physical core topology, load history, and per-core progress bars.
-3. **Memory:** Used/available/committed RAM, pagefile/swap usage, and historical memory plots.
-4. **Storage:** Drive volume capacity, free space, read/write throughput rates, and NVMe indicators.
-5. **Battery:** Live charge level, AC/DC status, estimated runtime, and power wear guidance.
-6. **Network:** Active adapter summaries (IP, link speed, state) and throughput without packet payload sniffing.
-7. **Processes:** Live process table, CPU/RAM usage, executable path, filter box, and user-confirmed safe termination.
-8. **Startup Apps:** Read-only inventory of autorun registry keys with guidance.
-9. **Windows Security:** Read-only Defender, Firewall, and UAC status with Event Viewer error/warning summaries.
-10. **System Alerts:** Historical alert log with acknowledge and clear actions.
-11. **Health Reports:** Export diagnostic PDF health summaries and historical CSV datasets.
-12. **Settings:** Sample interval, data retention, close-to-tray, and theme configuration.
-
-#### SOC Security Center:
-13. **SOC Dashboard:** Executive Security Posture Score (0-100), baseline controls matrix, 24h event trend plot, severity distribution bars, and ingested telemetry feed.
-14. **SIEM Event Logs:** Windows Security, System, and Application log explorer with channel selector, Event ID search, and raw XML detail inspector.
-15. **Network Security:** Real active TCP/UDP socket auditor, listening port forensics, and remote IP risk indicators.
-16. **EDR & Processes:** Process parent-child tree, executable path auditing, LOLBin indicators, and safe process termination.
-17. **Threat Intelligence / IOC:** Multi-algorithm file hasher (SHA256, SHA1, MD5), local IOC database, and catalog editor.
-18. **Incident Response:** Case management (INC-YYYY-XXXX), status lifecycle, evidence locker with chain-of-custody, and investigation timeline notes.
-19. **Threat Hunting:** Visual 14-tactic MITRE ATT&CK matrix navigator and proactive telemetry sweep query engine.
-20. **Vuln & Config:** Installed software registry audit, application version baseline, and Windows hardening review.
-21. **Phishing Analyzer:** RFC-822 email header parser, SPF/DKIM/DMARC authentication verification, sender mismatch detection, and safe URL extractor.
-22. **Forensics Toolkit:** Cryptographic file acquisition (SHA256/SHA1/MD5), batch folder integrity sweep, and tamper-evident audit logging.
-23. **Alert Inbox:** Central defensive alert management with bulk acknowledge, investigate, and resolve workflows.
-24. **AI SOC Assistant:** Local offline defensive reasoning assistant, interactive Windows Event ID dictionary lookup, and automated incident assessments.
-10. **Alerts:** Threshold violations, severity indicators, and acknowledge/clear controls.
-11. **Reports:** Export branded daily/weekly/monthly PDF reports and raw CSV metric dumps.
-12. **Settings:** Configurable sample interval, retention policy, dark/light themes, and startup options.
+*The directory tree represents the intended project organization. Actual files may vary by release.*
 
 ---
 
-## 3. Privacy & Cybersecurity Principles
-- **Local-First:** 100% of telemetry and logs remain on your device.
-- **Zero Stealth Telemetry:** No secret tracking, telemetry uploads, or keystroke recording.
-- **Least Privilege:** Operates without requiring elevated Administrator rights for standard telemetry.
-- **Safe Process Auditing:** Never flags processes as malware based on name alone; explains observations with transparent confidence ratings.
+## 💻 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| PySide6 / Qt | Desktop graphical user interface |
+| psutil | System and process monitoring |
+| SQLite | Local database storage |
+| PyQtGraph | Real-time monitoring charts |
+| Windows Management Instrumentation (WMI) / CIM | Windows system information |
+| ReportLab | PDF report generation |
+| Pandas | Data processing and CSV operations |
+| PyInstaller | Windows executable packaging |
+| Pytest | Automated testing |
 
 ---
 
-## 4. Setup & Running in PowerShell
+## ⚙️ Installation & Setup
 
 ### Prerequisites
-- Windows 11 (or Windows 10 build 19041+)
-- Python 3.11+ installed
 
-### Step 1: Clone or Navigate to Directory
+- Windows 10 or Windows 11.
+- Python 3.11 or newer.
+- Git (optional, for cloning).
+- Internet connection for installing dependencies.
+
+### 1. Clone the Repository
+
 ```powershell
-cd D:\ALL_IN_ONE\Project\PomoMonitor
+git clone https://github.com/Thakurdhaval/PomoMonitor.git
 ```
 
-### Step 2: Install Dependencies
+### 2. Navigate to Project Directory
+
 ```powershell
+cd PomoMonitor
+```
+
+### 3. Create a Virtual Environment
+
+```powershell
+python -m venv .venv
+```
+
+### 4. Activate Virtual Environment
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, use Command Prompt activation instead:
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+### 5. Install Dependencies
+
+```powershell
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### Step 3: Launch Application
-```powershell
-# Interactive GUI mode
-python run.py
+### 6. Run PomoMonitor
 
-# Launch directly into background system tray
+```powershell
+python run.py
+```
+
+For background system tray mode, if supported by the current application version:
+
+```powershell
 python run.py --minimized
 ```
 
 ---
 
-## 5. Running the Automated Test Suite
-Run the 100% passing test suite:
+## 🧪 Testing
+
+Run the automated test suite:
+
 ```powershell
 python -m pytest tests -v
 ```
 
----
+Run a specific test file:
 
-## 6. Building Standalone Windows Executable (.EXE)
-PomoMonitor includes a one-command build script powered by PyInstaller:
 ```powershell
-python build\build_exe.py
+python -m pytest tests/test_example.py -v
 ```
-The compiled, standalone portable distribution will be output to:
+
+*Test results should be verified against the current repository before describing a release as fully passing.*
+
+---
+
+## 📦 Build Windows Executable
+
+PomoMonitor can be packaged as a standalone Windows application using PyInstaller.
+
+Run:
+
+```powershell
+python build/build_exe.py
 ```
-dist\PomoMonitor\PomoMonitor.exe
+
+Expected output location, depending on the build configuration:
+
+```text
+dist/
+└── PomoMonitor/
+    └── PomoMonitor.exe
 ```
 
 ---
 
-## 7. Troubleshooting Guide
-- **PermissionError on Startup Apps or Defender:** On corporate Windows laptops with Group Policy restrictions, some PowerShell CIM queries may be restricted. PomoMonitor detects this and falls back to standard protected states gracefully.
-- **High CPU Notice on First Launch:** The first sampling interval establishes baseline CPU counters with `psutil.cpu_percent(interval=None)`. Subsequent intervals report precise utilization.
-- **Temperature Display Unavailable:** Motherboard thermal sensors on Windows require vendor-specific kernel ACPI drivers. When unavailable, PomoMonitor shows a clear diagnostic limitation note without crashing.
+## 🔐 Privacy & Security
+
+PomoMonitor is designed around defensive security and transparent system monitoring.
+
+- **Local-First Design:** System information and application data are intended to remain on the local device.
+- **No Keylogging:** The application is not designed to record keyboard input.
+- **No Stealth Monitoring:** Monitoring activities are intended to be visible to the user.
+- **Least Privilege:** Standard monitoring should work without unnecessary administrator permissions.
+- **Read-Only Auditing:** Security configuration checks are designed to avoid modifying Windows security settings.
+- **Transparent Analysis:** Alerts should explain the observed evidence instead of automatically treating every unusual process as malware.
+- **User-Controlled Actions:** Sensitive actions, such as terminating a process, should require user confirmation.
+
+**Important:** Some Windows security information may require elevated permissions. PomoMonitor is a defensive monitoring and analysis tool, not a replacement for a professional SIEM or EDR platform.
 
 ---
-© 2026 Pomegranate Technology. All rights reserved.
+
+## 🛣️ Development Roadmap
+
+- [x] Core project structure
+- [x] Laptop monitoring modules (as implemented)
+- [x] SOC subsystem structure (as implemented)
+- [ ] Complete integration testing across all modules
+- [ ] Improve SOC detection and investigation workflows
+- [ ] Expand threat intelligence capabilities
+- [ ] Improve AI-assisted event explanations
+- [ ] Improve PDF and CSV reporting
+- [ ] Optimize memory and CPU usage
+- [ ] Build and validate Windows installer
+- [ ] Prepare stable production release
+
+---
+
+## 👨‍💻 Developer
+
+**Dhaval Thakur**
+Founder / Developer — **Pomegranate Technology**
+
+🌐 Website: https://pometech-in.vercel.app/
+💻 GitHub: https://github.com/Thakurdhaval
+🔗 LinkedIn: https://www.linkedin.com/in/dhaval-pandor/
+
+### About Pomegranate Technology
+
+Pomegranate Technology focuses on building practical technology solutions, software applications, automation tools, and digital services.
+
+**Innovate • Transform • Grow**
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and bug reports are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes.
+4. Test your changes.
+5. Submit a Pull Request with a clear description.
+
+---
+
+## ⚠️ Disclaimer
+
+PomoMonitor is intended for legitimate system administration, defensive cybersecurity monitoring, education, and authorized security analysis.
+
+Users are responsible for ensuring that all monitoring and investigation activities comply with applicable laws, organizational policies, and system-owner authorization.
+
+---
+
+## 📄 License
+
+This project is distributed under the MIT License, subject to the terms in the repository's `LICENSE` file.
+
+---
+
+<p align="center">
+  <b>Built with ❤️ by Pomegranate Technology</b><br>
+  <i>Innovate • Transform • Grow</i>
+</p>
